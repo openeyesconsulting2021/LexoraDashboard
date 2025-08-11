@@ -1,0 +1,30 @@
+//import { Pool, neonConfig } from "@neondatabase/serverless";
+import { drizzle } from "drizzle-orm/neon-serverless";
+import ws from "ws";
+import * as schema from "@shared/schema";
+import { Pool } from "pg";
+
+//const URL = "postgresql://oec_root:root@localhost:5432/lexoracase_db";
+const URL =
+  "postgresql://oec_root:root@localhost:5432/lexoracase_db?options=-c%20search_path=oec_root";
+// neonConfig.webSocketConstructor = ws;
+
+if (!URL) {
+  throw new Error(
+    "DATABASE_URL must be set. Did you forget to provision a database?"
+  );
+}
+
+export const pool = new Pool({ connectionString: URL });
+
+pool
+  .connect()
+  .then((value) => {
+    console.log("Pool Connected");
+  })
+  .catch((err) => {
+    console.log("Error While Connecting To Pool:", err);
+  });
+
+export const db = drizzle({ client: pool, schema });
+console.log("Database Connected");
